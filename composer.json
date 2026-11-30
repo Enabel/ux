@@ -30,6 +30,7 @@
         "ergebnis/composer-normalize": "^2.48",
         "pagerfanta/twig": "^4.7",
         "phpunit/phpunit": "^13.0",
+        "symfony/asset-mapper": "^8.0",
         "symfony/css-selector": "^8.0",
         "symfony/dom-crawler": "^8.0",
         "symfony/form": "^8.0",

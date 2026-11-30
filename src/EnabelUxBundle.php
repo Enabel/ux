@@ -36,7 +36,9 @@ final class EnabelUxBundle extends AbstractBundle
             return;
         }
 
-        if (!is_file($metadata['FrameworkBundle']['path'].'/Resources/config/asset_mapper.php')) {
+        // Since Symfony 8.2 the component ships its own AssetMapperBundle; before that,
+        // FrameworkBundle held the AssetMapper configuration.
+        if (!isset($metadata['AssetMapperBundle']) && !is_file($metadata['FrameworkBundle']['path'].'/Resources/config/asset_mapper.php')) {
             return;
         }
 
