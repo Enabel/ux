@@ -16,7 +16,6 @@ use Symfony\Component\Config\FileLocator;
 use Symfony\Component\DependencyInjection\ContainerBuilder;
 use Symfony\Component\DependencyInjection\Loader\Configurator\ContainerConfigurator;
 use Symfony\Component\DependencyInjection\Loader\PhpFileLoader;
-use Symfony\Component\Filesystem\Filesystem;
 
 class EnabelUxBundleTest extends TestCase
 {
@@ -53,11 +52,11 @@ class EnabelUxBundleTest extends TestCase
     #[DataProvider('provideAssetMapperSetups')]
     public function testAssetMapperPathRegistration(array $bundles, bool $frameworkShipsAssetMapper, bool $expected): void
     {
-        $frameworkPath = sys_get_temp_dir().'/enabel-ux/'.uniqid('framework-bundle-', true);
-        $filesystem = new Filesystem();
-        $filesystem->mkdir($frameworkPath.'/Resources/config');
+        $frameworkPath = sys_get_temp_dir().'/'.uniqid('enabel-ux-framework-bundle-', true);
+        $configFile = $frameworkPath.'/Resources/config/asset_mapper.php';
+        mkdir(\dirname($configFile), recursive: true);
         if ($frameworkShipsAssetMapper) {
-            $filesystem->touch($frameworkPath.'/Resources/config/asset_mapper.php');
+            touch($configFile);
         }
 
         $metadata = ['FrameworkBundle' => ['path' => $frameworkPath, 'namespace' => 'Symfony\\Bundle\\FrameworkBundle']];
@@ -73,7 +72,12 @@ class EnabelUxBundleTest extends TestCase
         try {
             (new EnabelUxBundle())->prependExtension(new ContainerConfigurator($builder, $loader, $instanceof, __DIR__, __FILE__), $builder);
         } finally {
-            $filesystem->remove($frameworkPath);
+            if ($frameworkShipsAssetMapper) {
+                unlink($configFile);
+            }
+            rmdir(\dirname($configFile));
+            rmdir(\dirname($configFile, 2));
+            rmdir($frameworkPath);
         }
 
         $paths = [];
