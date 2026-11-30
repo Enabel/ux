@@ -1,5 +1,13 @@
 # Changelog
 
+## [v2.11.3](https://github.com/Enabel/ux/tree/v2.11.3) (2026-11-30)
+
+[Full Changelog](https://github.com/Enabel/ux/compare/v2.11.2...v2.11.3)
+
+**Merged pull requests:**
+
+- 🐛 Register the bundle assets with AssetMapper on Symfony 8.2, where the "Could not find an asset mapper path that points to the "modal" controller" error broke every page using a bundle controller [\#49](https://github.com/Enabel/ux/pull/49) ([damienlagae](https://github.com/damienlagae))
+
 ## [v2.11.2](https://github.com/Enabel/ux/tree/v2.11.2) (2026-11-24)
 
 [Full Changelog](https://github.com/Enabel/ux/compare/v2.11.1...v2.11.2)
