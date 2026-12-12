@@ -128,12 +128,14 @@ The same with the `component` syntax:
 {% endcomponent %}
 ```
 
-Blocks are rendered in the context of the calling template: its variables (`status_code`, `app`, …) are available and the output is inserted as written, so escaping is up to you. Any other content placed in the tag body, outside of these two blocks, is ignored. A page that fills no block renders exactly as before.
+Blocks are rendered in the context of the calling template: its variables (`status_code`, `app`, …) are available and the output is inserted as written, so escaping is up to you. Any other content placed in the tag body, outside of these two blocks, is ignored. A page that fills no block renders exactly as before. A filled block is inserted as is, without added indentation or line break.
+
+The `component()` function cannot carry blocks: use the `<twig:…>` tag or `{% component %}`.
 
 > [!WARNING]
 > This page deliberately does not depend on the application's asset pipeline, so that it still renders when that pipeline is broken. Whatever you put in these blocks must not be able to break it: nothing that can throw at render time, and a small dedicated entrypoint rather than the application's main one.
 >
-> In particular `{{ importmap('some-entrypoint') }}` **throws** when the entrypoint is not declared in `importmap.php`, and also when any entry of `importmap.php` points to a file missing on disk (in debug, and in production unless `asset-map:compile` was run). Twig has no `try`, so on an error page prefer plain tags built with `asset()`, which never throws (an unknown path is returned as is, the browser then just gets a 404 for the widget):
+> In particular `{{ importmap('some-entrypoint') }}` **throws** when the entrypoint is not declared in `importmap.php`, and also when any entry of `importmap.php` points to a file missing on disk (in debug, and in production unless `asset-map:compile` was run). Twig has no `try`, so on an error page prefer plain tags built with `asset()`, which does not throw with AssetMapper (an unknown path is returned as is, the browser then just gets a 404 for the widget). If the application uses a strict JSON manifest for Symfony Asset instead, a missing manifest entry does raise an exception, so check how `asset()` is configured:
 >
 > ```twig
 > <link rel="stylesheet" href="{{ asset('feedback/widget.css') }}">

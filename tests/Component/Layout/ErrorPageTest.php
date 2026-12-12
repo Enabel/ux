@@ -11,6 +11,7 @@ namespace Enabel\Ux\Tests\Component\Layout;
 
 use Enabel\Ux\Component\Layout\ErrorPage;
 use Enabel\Ux\Tests\Kernel\TestKernel;
+use PHPUnit\Framework\Attributes\DataProvider;
 use Symfony\Bundle\FrameworkBundle\Test\KernelTestCase;
 use Symfony\Component\OptionsResolver\Exception\InvalidOptionsException;
 use Symfony\Component\OptionsResolver\Exception\MissingOptionsException;
@@ -280,6 +281,38 @@ class ErrorPageTest extends KernelTestCase
         $html = $this->render('<twig:Enabel:Ux:ErrorPage :statusCode="404" title="T" message="M">STRAY</twig:Enabel:Ux:ErrorPage>');
 
         $this->assertStringNotContainsString('STRAY', $html);
+    }
+
+    /**
+     * @return iterable<string, array{string, string}>
+     */
+    public static function hostBlocksProvider(): iterable
+    {
+        $props = "{statusCode: 404, title: 'T', message: 'M'}";
+        $calls = [
+            'function' => "{{ component('Enabel:Ux:ErrorPage', $props) }}",
+            'self-closing tag' => '<twig:Enabel:Ux:ErrorPage :statusCode="404" title="T" message="M" />',
+            'tag with a body without named blocks' => '<twig:Enabel:Ux:ErrorPage :statusCode="404" title="T" message="M">STRAY</twig:Enabel:Ux:ErrorPage>',
+            'component tag with a body without named blocks' => "{% component 'Enabel:Ux:ErrorPage' with $props %}{% block content %}STRAY{% endblock %}{% endcomponent %}",
+        ];
+
+        foreach (['head', 'body_end'] as $block) {
+            foreach ($calls as $label => $call) {
+                yield "$block, $label" => [$block, $call];
+            }
+        }
+    }
+
+    #[DataProvider('hostBlocksProvider')]
+    public function testBlockOfTheHostTemplateWithTheSameNameDoesNotLeakIntoThePage(string $block, string $call): void
+    {
+        $html = $this->render('{% block '.$block.' %}HOSTBLOCK{% endblock %}'.$call);
+
+        $this->assertSame(1, substr_count($html, 'HOSTBLOCK'));
+        $this->assertStringStartsWith('HOSTBLOCK<!DOCTYPE html>', $html);
+        $this->assertStringNotContainsString('STRAY', $html);
+        $this->assertStringContainsString("error.min.css\">\n</head>", $html);
+        $this->assertStringContainsString("</div>\n</body>", $html);
     }
 
     /**
