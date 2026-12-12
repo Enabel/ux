@@ -10,12 +10,41 @@
 namespace Enabel\Ux\Tests\Component\Layout;
 
 use Enabel\Ux\Component\Layout\ErrorPage;
-use PHPUnit\Framework\TestCase;
+use Enabel\Ux\Tests\Kernel\TestKernel;
+use Symfony\Bundle\FrameworkBundle\Test\KernelTestCase;
 use Symfony\Component\OptionsResolver\Exception\InvalidOptionsException;
 use Symfony\Component\OptionsResolver\Exception\MissingOptionsException;
+use Twig\Environment;
 
-class ErrorPageTest extends TestCase
+class ErrorPageTest extends KernelTestCase
 {
+    // The page as rendered before the "head" and "body_end" blocks existed.
+    private const EXPECTED_PAGE = "<!DOCTYPE html>\n"
+        ."<html lang=\"en\">\n"
+        ."<head>\n"
+        ."    <meta charset=\"UTF-8\">\n"
+        ."    <meta name=\"viewport\" content=\"width=device-width, initial-scale=1\">\n"
+        ."    <title>404 — Enabel</title>\n"
+        ."    <link rel=\"stylesheet\" href=\"vendor/@enabel/enabel-bootstrap-theme/dist/css/error.min.css\">\n"
+        ."</head>\n"
+        ."<body>\n"
+        ."    <div class=\"bg\"><img src=\"/s.svg\" alt=\"\"></div>\n"
+        ."    <div id=\"error\">\n"
+        ."        <div class=\"error\">\n"
+        ."            <div class=\"code-error\"><h1>404</h1></div>\n"
+        ."            <h2>T</h2>\n"
+        ."            <p>M</p>\n"
+        ."                                    <img class=\"logo\" src=\"/l.png\" alt=\"Enabel\">\n"
+        ."        </div>\n"
+        ."    </div>\n"
+        ."</body>\n"
+        ."</html>\n";
+
+    protected static function getKernelClass(): string
+    {
+        return TestKernel::class;
+    }
+
     public function testComponentCanBeInstantiatedWithRequiredParameters(): void
     {
         $component = new ErrorPage();
@@ -181,5 +210,88 @@ class ErrorPageTest extends TestCase
 
         $this->assertArrayHasKey('custom_attribute', $data);
         $this->assertSame('value', $data['custom_attribute']);
+    }
+
+    public function testRenderedPageIsUnchangedWithoutBlocks(): void
+    {
+        $tag = $this->render('<twig:Enabel:Ux:ErrorPage :statusCode="status_code" title="T" message="M" symbol="/s.svg" logo="/l.png" />', ['status_code' => 404]);
+        $function = $this->render("{{ component('Enabel:Ux:ErrorPage', {statusCode: 404, title: 'T', message: 'M', symbol: '/s.svg', logo: '/l.png'}) }}");
+
+        $this->assertSame(self::EXPECTED_PAGE, $tag);
+        $this->assertSame(self::EXPECTED_PAGE, $function);
+    }
+
+    public function testBlocksAreEmptyByDefault(): void
+    {
+        $html = $this->render('<twig:Enabel:Ux:ErrorPage :statusCode="404" title="T" message="M" />');
+
+        $this->assertStringContainsString("error.min.css\">\n</head>", $html);
+        $this->assertStringContainsString("</div>\n</body>", $html);
+    }
+
+    public function testHeadBlockIsRenderedLastInsideHeadAfterTheStylesheet(): void
+    {
+        $html = $this->render('<twig:Enabel:Ux:ErrorPage :statusCode="404" title="T" message="M"><twig:block name="head"><script type="module" src="/widget.js"></script></twig:block></twig:Enabel:Ux:ErrorPage>');
+
+        $this->assertMatchesRegularExpression('#<link rel="stylesheet" href="[^"]+error\.min\.css"><script type="module" src="/widget\.js"></script>\n</head>#', $html);
+        $this->assertSame(1, substr_count($html, '/widget.js'));
+    }
+
+    public function testBodyEndBlockIsRenderedImmediatelyBeforeClosingBody(): void
+    {
+        $html = $this->render('<twig:Enabel:Ux:ErrorPage :statusCode="404" title="T" message="M"><twig:block name="body_end"><aside id="widget">W</aside></twig:block></twig:Enabel:Ux:ErrorPage>');
+
+        $this->assertStringContainsString('</div>'."\n".'<aside id="widget">W</aside></body>', $html);
+        $this->assertSame(1, substr_count($html, 'id="widget"'));
+    }
+
+    public function testBlocksAreOutputAsWrittenAndSeeTheCallerContext(): void
+    {
+        $html = $this->render(
+            '<twig:Enabel:Ux:ErrorPage :statusCode="status_code" title="T" message="M">'
+            .'<twig:block name="head"><meta name="status" content="{{ status_code }}"><meta name="raw" content="{{ raw }}"><script>var a = "<b>";</script></twig:block>'
+            .'<twig:block name="body_end"><p>{{ status_code }} {{ raw|raw }}</p></twig:block>'
+            .'</twig:Enabel:Ux:ErrorPage>',
+            ['status_code' => 503, 'raw' => 'a"<i>'],
+        );
+
+        $this->assertStringContainsString('<meta name="status" content="503">', $html);
+        $this->assertStringContainsString('<meta name="raw" content="a&quot;&lt;i&gt;">', $html);
+        $this->assertStringContainsString('<script>var a = "<b>";</script>', $html);
+        $this->assertStringContainsString('<p>503 a"<i></p></body>', $html);
+    }
+
+    public function testBothBlocksWorkWithTheComponentTagSyntax(): void
+    {
+        $html = $this->render(
+            "{% component 'Enabel:Ux:ErrorPage' with {statusCode: status_code, title: 'T', message: 'M'} %}"
+            .'{% block head %}<link rel="x" href="/h-{{ status_code }}">{% endblock %}'
+            .'{% block body_end %}<i id="e-{{ status_code }}"></i>{% endblock %}'
+            .'{% endcomponent %}',
+            ['status_code' => 500],
+        );
+
+        $this->assertStringContainsString('error.min.css"><link rel="x" href="/h-500">'."\n".'</head>', $html);
+        $this->assertStringContainsString('<i id="e-500"></i></body>', $html);
+    }
+
+    public function testBodyOfTheTagOutsideOfTheNamedBlocksIsNotRendered(): void
+    {
+        $html = $this->render('<twig:Enabel:Ux:ErrorPage :statusCode="404" title="T" message="M">STRAY</twig:Enabel:Ux:ErrorPage>');
+
+        $this->assertStringNotContainsString('STRAY', $html);
+    }
+
+    /**
+     * @param array<string, mixed> $context
+     */
+    private function render(string $template, array $context = []): string
+    {
+        self::bootKernel();
+
+        /** @var Environment $twig */
+        $twig = self::getContainer()->get('twig');
+
+        return $twig->createTemplate($template)->render($context);
     }
 }
