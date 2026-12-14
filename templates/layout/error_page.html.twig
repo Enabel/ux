@@ -4,7 +4,8 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <title>{{ statusCode }} — {{ appName }}</title>
-    <link rel="stylesheet" href="{{ asset(stylesheet) }}">
+    <link rel="stylesheet" href="{{ asset(stylesheet) }}">{% block head %}{% endblock %}
+
 </head>
 <body>
     <div class="bg"><img src="{{ symbol starts with 'data:' ? symbol : asset(symbol) }}" alt=""></div>
@@ -18,5 +19,5 @@
             <img class="logo" src="{{ logo starts with 'data:' ? logo : asset(logo) }}" alt="{{ appName }}">
         </div>
     </div>
-</body>
+{% block body_end %}{% endblock %}</body>
 </html>

@@ -72,6 +72,8 @@ final class TestKernel extends Kernel
             'defaults' => [],
         ]);
 
+        $container->services()->set(AssetFunctionExtension::class)->tag('twig.extension');
+
         // Unused by the bundle, so removed from the container: public for the tests to build forms.
         $container->services()->alias('test.form_factory', 'form.factory')->public();
     }

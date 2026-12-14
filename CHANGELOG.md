@@ -1,5 +1,13 @@
 # Changelog
 
+## [v2.12.0](https://github.com/Enabel/ux/tree/v2.12.0) (2026-12-14)
+
+[Full Changelog](https://github.com/Enabel/ux/compare/v2.11.3...v2.12.0)
+
+**Merged pull requests:**
+
+- ✨ Add empty `head` and `body_end` blocks to the ErrorPage component, to let an application load a small widget (CSS and JavaScript in `<head>`, markup before `</body>`) on its error pages. **New block names:** the rendered page is unchanged unless a block is filled; whatever it outputs must not be able to fail at render time, the error page does not depend on the asset pipeline [\#52](https://github.com/Enabel/ux/pull/52) ([damienlagae](https://github.com/damienlagae))
+
 ## [v2.11.3](https://github.com/Enabel/ux/tree/v2.11.3) (2026-11-30)
 
 [Full Changelog](https://github.com/Enabel/ux/compare/v2.11.2...v2.11.3)
