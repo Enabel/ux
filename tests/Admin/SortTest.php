@@ -68,4 +68,18 @@ class SortTest extends TestCase
         $this->assertSame('ASC', $sort->directionFor('actor'));
         $this->assertNull($sort->directionFor('occurredAt'));
     }
+
+    public function testSortDirectionIsTheDoctrineEnum(): void
+    {
+        $this->assertSame(\SortDirection::Ascending, Sort::fromRequest(new Request(['direction' => 'asc']), self::ALLOWED, 'occurredAt')->sortDirection());
+        $this->assertSame(\SortDirection::Descending, Sort::fromRequest(new Request(), self::ALLOWED, 'occurredAt')->sortDirection());
+        $this->assertSame(\SortDirection::Ascending, (new Sort('actor', 'asc'))->sortDirection());
+    }
+
+    public function testAnUnknownDirectionIsRefusedRatherThanSortedDescending(): void
+    {
+        $this->expectException(\InvalidArgumentException::class);
+
+        (new Sort('actor', 'up'))->sortDirection();
+    }
 }

@@ -23,7 +23,7 @@ public function __invoke(Request $request): Response
 {
     $sort = Sort::fromRequest($request, self::SORTABLE, 'date');
     $qb = $this->repository->createQueryBuilder('e')
-        ->orderBy($sort->path(self::SORTABLE), $sort->direction);
+        ->orderBy($sort->path(self::SORTABLE), $sort->sortDirection());
 
     return $this->render('admin/event/index.html.twig', [
         'pager' => Pager::fromAdapter(new QueryAdapter($qb), $request, 50),
@@ -32,6 +32,8 @@ public function __invoke(Request $request): Response
     ]);
 }
 ```
+
+`sortDirection()` returns the `SortDirection` enum, which `orderBy()` accepts from doctrine/orm 3.8 on, where a string direction is deprecated. On an older doctrine/orm, pass `$sort->direction` (`'ASC'` or `'DESC'`) instead.
 
 ```twig
 <twig:Enabel:Ux:Table :pager="pager" emptyMessage="{{ 'admin.event.empty' | trans }}">

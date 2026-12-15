@@ -20,6 +20,7 @@
         "php": ">=8.4",
         "symfony/http-foundation": "^8.0",
         "symfony/options-resolver": "^8.0",
+        "symfony/polyfill-php86": "^1.44",
         "symfony/ux-icons": "^2.30 || ^3.0",
         "symfony/ux-twig-component": "^2.30 || ^3.0",
         "twig/intl-extra": "^3.0",
