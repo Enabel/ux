@@ -19,7 +19,7 @@ use Symfony\Component\HttpFoundation\Request;
  * handed to ORDER BY comes from the controller, never from the request.
  *
  *     $sort = Sort::fromRequest($request, self::SORTABLE, 'createdAt');
- *     $qb->orderBy($sort->path(self::SORTABLE), $sort->direction);
+ *     $qb->orderBy($sort->path(self::SORTABLE), $sort->sortDirection());
  */
 final readonly class Sort
 {
@@ -62,6 +62,14 @@ final readonly class Sort
     public function path(array $allowed): string
     {
         return $allowed[$this->field] ?? throw new \InvalidArgumentException(\sprintf('The sort field "%s" is not in the allowed fields.', $this->field));
+    }
+
+    /**
+     * The direction as the enum doctrine/orm 3.8 expects in orderBy(), where a string is deprecated.
+     */
+    public function sortDirection(): \SortDirection
+    {
+        return 'ASC' === strtoupper($this->direction) ? \SortDirection::Ascending : \SortDirection::Descending;
     }
 
     /**
