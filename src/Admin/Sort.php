@@ -69,7 +69,11 @@ final readonly class Sort
      */
     public function sortDirection(): \SortDirection
     {
-        return 'ASC' === strtoupper($this->direction) ? \SortDirection::Ascending : \SortDirection::Descending;
+        return match (strtoupper($this->direction)) {
+            'ASC' => \SortDirection::Ascending,
+            'DESC' => \SortDirection::Descending,
+            default => throw new \InvalidArgumentException(\sprintf('The sort direction "%s" is neither ASC nor DESC.', $this->direction)),
+        };
     }
 
     /**

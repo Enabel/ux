@@ -33,6 +33,8 @@ public function __invoke(Request $request): Response
 }
 ```
 
+`sortDirection()` returns the `SortDirection` enum, which `orderBy()` accepts from doctrine/orm 3.8 on, where a string direction is deprecated. On an older doctrine/orm, pass `$sort->direction` (`'ASC'` or `'DESC'`) instead.
+
 ```twig
 <twig:Enabel:Ux:Table :pager="pager" emptyMessage="{{ 'admin.event.empty' | trans }}">
     <twig:block name="filters">

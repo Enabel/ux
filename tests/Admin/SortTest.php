@@ -75,4 +75,11 @@ class SortTest extends TestCase
         $this->assertSame(\SortDirection::Descending, Sort::fromRequest(new Request(), self::ALLOWED, 'occurredAt')->sortDirection());
         $this->assertSame(\SortDirection::Ascending, (new Sort('actor', 'asc'))->sortDirection());
     }
+
+    public function testAnUnknownDirectionIsRefusedRatherThanSortedDescending(): void
+    {
+        $this->expectException(\InvalidArgumentException::class);
+
+        (new Sort('actor', 'up'))->sortDirection();
+    }
 }
