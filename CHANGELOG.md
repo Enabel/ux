@@ -1,5 +1,13 @@
 # Changelog
 
+## [v2.13.0](https://github.com/Enabel/ux/tree/v2.13.0) (2026-12-15)
+
+[Full Changelog](https://github.com/Enabel/ux/compare/v2.12.0...v2.13.0)
+
+**Merged pull requests:**
+
+- ✨ Add `Sort::sortDirection()`, which returns the `SortDirection` enum doctrine/orm 3.8 expects in `QueryBuilder::orderBy()`, where a string direction is deprecated. **New dependency:** `symfony/polyfill-php86`, which defines the enum below PHP 8.6 [\#53](https://github.com/Enabel/ux/pull/53) ([damienlagae](https://github.com/damienlagae))
+
 ## [v2.12.0](https://github.com/Enabel/ux/tree/v2.12.0) (2026-12-14)
 
 [Full Changelog](https://github.com/Enabel/ux/compare/v2.11.3...v2.12.0)
